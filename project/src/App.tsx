@@ -1,41 +1,42 @@
-import React, { useState, useEffect } from 'react';
-import { AuthPage } from './components/AuthPage';
-import { Dashboard } from './components/Dashboard';
-import { SettingsPage } from './components/SettingsPage';
-import { InputVolumePage } from './components/InputVolumePage';
-import { PredictionPage } from './components/PredictionPage';
-import { ChartsPage } from './components/ChartsPage';
-import { Sidebar } from './components/Sidebar';
-import { TankSetupModal } from './components/TankSetupModal';
-import { ThemeProvider } from './context/ThemeContext';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { DataProvider, useData } from './context/DataContext';
-import { useTheme } from './context/ThemeContext';
+import React, { useState, useEffect } from "react";
+import { AuthPage } from "./components/AuthPage";
+import { Dashboard } from "./components/Dashboard";
+import { SettingsPage } from "./components/SettingsPage";
+import { InputVolumePage } from "./components/InputVolumePage";
+import { PredictionPage } from "./components/PredictionPage";
+import { ChartsPage } from "./components/ChartsPage";
+import { Sidebar } from "./components/Sidebar";
+import { TankSetupModal } from "./components/TankSetupModal";
+import { ThemeProvider } from "./context/ThemeContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { DataProvider, useData } from "./context/DataContext";
+import { useTheme } from "./context/ThemeContext";
 
 function AppContent() {
   const { isAuthenticated, currentUser } = useAuth();
   const { getTankSettingsForUser } = useData();
   const { currentTheme } = useTheme();
-  const [currentSection, setCurrentSection] = useState('Input & Volume');
+  const [currentSection, setCurrentSection] = useState("Input & Volume");
   const [showTankSetup, setShowTankSetup] = useState(false);
+  const userEmail = currentUser?.email ?? null;
 
   useEffect(() => {
-    if (isAuthenticated && currentUser) {
-      const userTankSettings = getTankSettingsForUser(currentUser);
+    if (isAuthenticated && userEmail) {
+      const userTankSettings = getTankSettingsForUser(userEmail);
       if (userTankSettings.length === 0) {
         setShowTankSetup(true);
       }
     }
-  }, [isAuthenticated, currentUser, getTankSettingsForUser]);
+  }, [isAuthenticated, userEmail, getTankSettingsForUser]);
 
   if (!isAuthenticated) {
     return <AuthPage />;
   }
 
-  if (showTankSetup && currentUser) {
+  if (showTankSetup && userEmail) {
     return (
       <TankSetupModal
-        email={currentUser}
+        email={userEmail}
         onComplete={() => setShowTankSetup(false)}
       />
     );
@@ -43,13 +44,13 @@ function AppContent() {
 
   const renderCurrentSection = () => {
     switch (currentSection) {
-      case 'Settings':
+      case "Settings":
         return <SettingsPage />;
-      case 'Input & Volume':
+      case "Input & Volume":
         return <InputVolumePage />;
-      case 'Prediction Tool':
+      case "Prediction Tool":
         return <PredictionPage />;
-      case 'Volume Charts':
+      case "Volume Charts":
         return <ChartsPage />;
       default:
         return <Dashboard />;
@@ -57,13 +58,22 @@ function AppContent() {
   };
 
   return (
-    <div className="flex min-h-screen transition-all duration-300" style={{ 
-      backgroundColor: currentTheme.colors.background 
-    }}>
-      <Sidebar currentSection={currentSection} onSectionChange={setCurrentSection} />
-      <main className="flex-1 p-6" style={{ 
-        backgroundColor: currentTheme.colors.background 
-      }}>
+    <div
+      className="flex min-h-screen transition-all duration-300"
+      style={{
+        backgroundColor: currentTheme.colors.background,
+      }}
+    >
+      <Sidebar
+        currentSection={currentSection}
+        onSectionChange={setCurrentSection}
+      />
+      <main
+        className="flex-1 p-6"
+        style={{
+          backgroundColor: currentTheme.colors.background,
+        }}
+      >
         {renderCurrentSection()}
       </main>
     </div>
